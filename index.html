@@ -1,0 +1,399 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>予防接種予約アプリ 体験版</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* layout: phone-first single column, three tabs (予約 / 状況 / 管理者) pinned to the bottom edge */
+:root{
+  --bg:#FBF8F1; --surface:#FFFFFF; --ink:#1F2A2E; --muted:#56666A; --line:#D5DEDF;
+  --brand:#0B5C50; --brand-ink:#FFFFFF; --soft:#DCEFEA; --accent:#E27A2B; --accent-soft:#FBE3CE;
+  --danger:#A82A22; --danger-soft:#FBE4E1; --ok:#17734A; --ok-soft:#DDF3E6;
+  --font-d:'Zen Maru Gothic','Noto Sans JP',system-ui,sans-serif; --font-b:'Noto Sans JP',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11191B; --surface:#1A2528; --ink:#EAF0F0; --muted:#A9B8BB; --line:#2F4044;
+  --brand:#5CC9B4; --brand-ink:#08221E; --soft:#1D3733; --accent:#F2A65A; --accent-soft:#3A2B1B;
+  --danger:#FFA39B; --danger-soft:#3E2220; --ok:#74D59F; --ok-soft:#1B3527; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11191B; --surface:#1A2528; --ink:#EAF0F0; --muted:#A9B8BB; --line:#2F4044;
+  --brand:#5CC9B4; --brand-ink:#08221E; --soft:#1D3733; --accent:#F2A65A; --accent-soft:#3A2B1B;
+  --danger:#FFA39B; --danger-soft:#3E2220; --ok:#74D59F; --ok-soft:#1B3527; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.65 var(--font-b);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0}
+.wrap{max-width:560px;margin:0 auto;padding-bottom:112px}
+header.top{display:flex;align-items:center;gap:12px;padding:16px 0 8px}
+.mark{flex:none;width:44px;height:44px;border-radius:14px;background:var(--brand);display:grid;place-items:center}
+.mark svg{width:26px;height:26px}
+h1{margin:0;font:700 22px/1.25 var(--font-d);color:var(--brand);text-wrap:balance}
+.badge{margin-left:auto;flex:none;background:var(--accent-soft);color:var(--ink);border:1.5px solid var(--accent);font-weight:700;font-size:13px;padding:2px 12px;border-radius:999px}
+.notice{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.6;margin:8px 0 14px}
+h2{margin:0 0 10px;font:700 20px/1.3 var(--font-d)}
+h3{margin:0;font:700 17px/1.4 var(--font-d)}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.hint summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.hint ul{margin:0 0 4px;padding-left:1.2em;font-size:15px}
+.hint li{margin:2px 0}
+label,legend{display:block;font-weight:700;font-size:15px;margin:16px 0 6px;padding:0}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+select,input[type=number],input[type=date]{width:100%;min-height:52px;font:inherit;font-size:17px;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+select:focus-visible,input:focus-visible,button:focus-visible,summary:focus-visible,.seg label:has(input:focus-visible),.sw:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
+.opt{display:flex;align-items:center;gap:12px;min-height:48px;margin:0;font-weight:500;font-size:17px}
+.opt input{width:24px;height:24px;accent-color:var(--brand);margin:0}
+.opt.cancel{color:var(--danger)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;margin-top:22px;border:0;border-radius:14px;background:var(--brand);color:var(--brand-ink);font:700 18px var(--font-d);cursor:pointer}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--brand);border:2px solid var(--brand);margin-top:10px}
+.btn.small{min-height:44px;font-size:16px;width:auto;padding:0 18px;margin-top:0}
+.info{background:var(--soft);border-radius:12px;padding:10px 14px;margin-top:16px;font-weight:700}
+.err{background:var(--danger-soft);color:var(--danger);border-radius:12px;padding:12px 14px;margin-top:14px;font-weight:700}
+.done{text-align:center;padding:8px 0}
+.done .ok{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--ok-soft);color:var(--ok);margin-bottom:8px}
+.done p{margin:4px 0}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.chip{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center}
+.chip b{display:block;font:700 24px/1.2 var(--font-d);font-variant-numeric:tabular-nums}
+.chip span{font-size:13px;color:var(--muted)}
+.date{display:grid;gap:8px}
+.date .row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.date .when{font:700 19px var(--font-d)}
+.date .num{font-variant-numeric:tabular-nums;color:var(--muted);font-size:15px}
+.bar{height:12px;border-radius:999px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--brand);border-radius:999px}
+.bar.full i{background:var(--danger)}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 10px;border-radius:999px;background:var(--ok-soft);color:var(--ok)}
+.tag.full{background:var(--danger-soft);color:var(--danger)}
+details.names summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500;color:var(--brand)}
+details.names ul{margin:0;padding:0;list-style:none;max-height:260px;overflow:auto}
+details.names li{display:flex;justify-content:space-between;gap:8px;padding:8px 2px;border-top:1px solid var(--line);font-size:15px}
+details.names li small{color:var(--muted);font-size:13px;white-space:nowrap}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.seg label{margin:0;min-height:52px;display:grid;place-items:center;text-align:center;font-size:14px;font-weight:700;line-height:1.3;padding:6px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.ages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ages .grp{min-width:0}
+.ages .grp h3{font-size:16px;margin-bottom:4px}
+.pair{display:flex;align-items:center;gap:8px}
+.pair input{padding:10px 4px;text-align:center}
+.pair span{white-space:nowrap;font-size:14px;color:var(--muted)}
+.wp{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;border-top:1px solid var(--line)}
+.wp:first-of-type{border-top:0}
+.wp .n{min-width:0}.wp .n small{display:block;color:var(--muted);font-size:13px;line-height:1.3}
+.sw{position:relative;flex:none;width:56px;height:32px;margin:0}
+.sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;width:100%;height:100%}
+.sw i{position:absolute;inset:0;border-radius:999px;background:var(--line);transition:background .15s}
+.sw i::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .15s}
+.sw input:checked+i{background:var(--brand)}
+.sw input:checked+i::after{transform:translateX(24px)}
+.result{background:var(--ok-soft);border-radius:14px;padding:12px 14px;margin-top:14px}
+.result b{font:700 26px var(--font-d);font-variant-numeric:tabular-nums}
+.cap{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.cap:first-of-type{border-top:0}
+.cap .l{min-width:0}.cap .l small{display:block;color:var(--muted);font-size:13px}
+.step{display:flex;align-items:center;gap:6px;flex:none}
+.step button{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:700 22px var(--font-b);cursor:pointer}
+.step output{min-width:2.2em;text-align:center;font:700 20px var(--font-d);font-variant-numeric:tabular-nums}
+.add{display:flex;gap:8px;margin-top:12px;align-items:stretch}
+.add input{flex:1;min-width:0}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1.5px solid var(--line);
+  padding:6px max(16px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-right,0px))}
+nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+nav.tabs button{min-height:56px;border:0;border-radius:12px;background:transparent;color:var(--muted);font:700 13px var(--font-b);display:grid;justify-items:center;align-content:center;gap:2px;cursor:pointer}
+nav.tabs svg{width:24px;height:24px}
+nav.tabs button[aria-current="page"]{background:var(--soft);color:var(--brand)}
+.reset{margin:6px 0 0;text-align:center}
+.reset button{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;font-size:14px;min-height:44px;cursor:pointer}
+@media (max-width:360px){.ages{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M9 15l2.2 2.2L15.5 13"/></svg></div>
+    <h1>予防接種予約アプリ</h1>
+    <span class="badge">体験版</span>
+  </header>
+  <div class="notice">サンプルのデータで動く体験版です。実際のスプレッドシートにはつながっていません。操作した内容はこの画面の中だけで動き、再読み込みで元に戻ります。</div>
+
+  <!-- 予約 -->
+  <section id="v-reserve" aria-labelledby="t-reserve">
+    <h2 id="t-reserve">予約フォーム</h2>
+    <details class="card hint" open>
+      <summary>体験のヒント</summary>
+      <ul id="hints"></ul>
+    </details>
+    <div class="card" id="formCard">
+      <form id="rf" novalidate>
+        <label for="aff" style="margin-top:0">1. 所属を選択してください</label>
+        <select id="aff" required></select>
+        <div id="g2" hidden>
+          <label for="person">2. 氏名を選択してください</label>
+          <select id="person" required></select>
+        </div>
+        <div id="cur" class="info" hidden></div>
+        <fieldset id="g3" hidden>
+          <legend>3. 接種希望を選択してください</legend>
+          <label class="opt"><input type="radio" name="action" value="希望する">希望する</label>
+          <label class="opt"><input type="radio" name="action" value="希望しない">希望しない</label>
+          <label class="opt cancel" id="cancelOpt" hidden><input type="radio" name="action" value="キャンセルする">予約をキャンセルする</label>
+        </fieldset>
+        <div id="g4" hidden>
+          <label for="bdate">4. 予約日を選択してください</label>
+          <select id="bdate"></select>
+        </div>
+        <button class="btn" id="submit" type="submit" disabled>申し込み内容を送信</button>
+        <div id="err" aria-live="polite"></div>
+      </form>
+    </div>
+    <div class="card done" id="doneCard" hidden>
+      <div class="ok"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h3 id="doneMsg"></h3>
+      <p id="doneSub"></p>
+      <button class="btn" id="again" type="button">別の人で試す</button>
+      <button class="btn ghost" id="toStatus" type="button">予約状況を見る</button>
+    </div>
+  </section>
+
+  <!-- 状況 -->
+  <section id="v-status" hidden aria-labelledby="t-status">
+    <h2 id="t-status">予約状況</h2>
+    <div class="chips" id="chips"></div>
+    <div id="dates"></div>
+    <div class="card">
+      <h3>まだ回答していない人</h3>
+      <details class="names" id="unans"></details>
+    </div>
+  </section>
+
+  <!-- 管理者 -->
+  <section id="v-admin" hidden aria-labelledby="t-admin">
+    <h2 id="t-admin">管理者の設定</h2>
+    <div class="card">
+      <h3>① 対象にする人</h3>
+      <label>区分</label>
+      <div class="seg" role="radiogroup" aria-label="区分">
+        <label><input type="radio" name="mode" value="職員のみ">職員のみ</label>
+        <label><input type="radio" name="mode" value="ご利用者様のみ">ご利用者様のみ</label>
+        <label><input type="radio" name="mode" value="職員＋ご利用者様">職員＋ご利用者様</label>
+      </div>
+      <div class="ages">
+        <div class="grp" id="staffAge"><label for="sMin">職員の年齢</label>
+          <div class="pair"><input id="sMin" type="number" inputmode="numeric" min="0" max="120"><span>〜</span><input id="sMax" type="number" inputmode="numeric" min="0" max="120"></div></div>
+        <div class="grp" id="userAge"><label for="uMin">ご利用者様の年齢</label>
+          <div class="pair"><input id="uMin" type="number" inputmode="numeric" min="0" max="120"><span>〜</span><input id="uMax" type="number" inputmode="numeric" min="0" max="120"></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>② 対象にする職場</h3>
+      <div id="wps" style="margin-top:6px"></div>
+      <div class="result" id="result" aria-live="polite"></div>
+      <details class="names" id="elig" style="margin-top:8px"></details>
+    </div>
+    <div class="card">
+      <h3>③ 予約日と定員</h3>
+      <div id="caps" style="margin-top:6px"></div>
+      <div class="add"><label for="newDate" style="position:absolute;left:-9999px">追加する予約日</label>
+        <input id="newDate" type="date"><button class="btn small" id="addDate" type="button">日を追加</button></div>
+    </div>
+    <div class="reset"><button id="reset" type="button">体験を最初の状態に戻す</button></div>
+  </section>
+</div>
+
+<nav class="tabs" aria-label="メニュー"><div class="in">
+  <button data-v="reserve"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>予約する</button>
+  <button data-v="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-7"/></svg>予約状況</button>
+  <button data-v="admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>管理者</button>
+</div></nav>
+
+<script>
+(function(){
+const ROSTER = [["職場01","職員","秋山 銀杏","1972/01/05"],["職場01","職員","山本 瑚太","1983/07/11"],["職場01","職員","湶 コトラ","1968/07/08"],["職場01","職員","安酸 猟伽","1987/11/09"],["職場01","職員","小田多井 拓人","1994/01/12"],["職場01","職員","松井 希生","1969/08/07"],["職場01","職員","前田 竜","1969/12/18"],["職場01","職員","百尾 閑","1970/06/19"],["職場01","職員","本間 亮","1995/07/14"],["職場02","職員","千地岩 優","1985/04/18"],["職場02","職員","鉾立 崇史","1960/07/25"],["職場02","職員","萱沼 淳","1969/09/17"],["職場02","職員","脇山 理馬昇","1962/08/12"],["職場02","職員","岡澤 耕","1991/09/29"],["職場02","職員","下敷領 富三郎","1963/02/02"],["職場02","職員","宮崎 アケオミ","1983/06/09"],["職場02","職員","牧 剛","1967/11/07"],["職場03","職員","二文字 拓人","1961/03/31"],["職場03","職員","松本 柳仁","1973/08/16"],["職場03","職員","吉川 濃","1970/01/07"],["職場03","職員","石渡 靖","1980/02/02"],["職場03","職員","久ノ浜 克太朗","1972/10/24"],["職場03","職員","日栄 靜夫","1955/08/01"],["職場05","ご利用者様","柁川 兼晨","1936/05/01"],["職場05","ご利用者様","羽 向永","1934/04/18"],["職場05","ご利用者様","福井 清一","1940/03/28"],["職場05","ご利用者様","迦陵 總鬼","1944/04/27"],["職場05","ご利用者様","上坊 瞬誠","1936/02/15"],["職場05","ご利用者様","坂頂 惣士","1936/04/05"],["職場05","ご利用者様","灰ヶ峰 麗登","1932/03/13"],["職場11","ご利用者様","尾崎 大輝","1935/02/10"],["職場11","ご利用者様","奥居 慶経","1934/01/27"],["職場11","ご利用者様","神座 僧鮫","1929/11/23"],["職場11","ご利用者様","湯下 祐ノ介","1936/10/02"],["職場11","ご利用者様","弁納 礼幸","1947/03/10"],["職場11","ご利用者様","久部 未紀嵩","1942/04/04"],["職場11","ご利用者様","森山 賢健","1929/01/01"],["職場12","ご利用者様","尾古 康夫","1938/05/01"],["職場12","ご利用者様","朔 和彦","1960/02/23"],["職場12","ご利用者様","植田 祐輔","1922/11/05"],["職場12","ご利用者様","赤水 樹","1941/09/27"],["職場12","ご利用者様","豊田 龍之介","1931/06/24"],["職場12","ご利用者様","天都 皇希","1926/10/16"],["職場12","ご利用者様","青木 真知郎","1935/03/13"],["職場12","ご利用者様","三宅 裁","1942/12/13"],["職場12","ご利用者様","加羽澤 明柊","1962/05/19"],["職場12","ご利用者様","鬼 宥至","1921/05/20"],["職場12","ご利用者様","漁 敏雄","1935/10/12"],["職場12","ご利用者様","米田 麻心論","1936/11/08"],["職場12","ご利用者様","比気 海埜","1935/12/17"],["職場12","ご利用者様","秋山 銀杏","1921/10/19"],["職場12","ご利用者様","山本 瑚太","1924/03/28"],["職場12","ご利用者様","湶 コトラ","1937/10/24"],["職場15","職員","福井 清一","1953/09/14"],["職場15","職員","迦陵 總鬼","1970/09/15"],["職場15","職員","上坊 瞬誠","1962/02/10"],["職場15","職員","坂頂 惣士","1988/06/12"],["職場15","職員","灰ヶ峰 麗登","1986/05/07"],["職場15","職員","坂井 賢一","2000/11/16"],["職場15","職員","古原 辰男","1986/09/12"],["職場15","職員","押小路 慶耶","1979/02/27"],["職場15","職員","片岡 武","1961/07/18"],["職場15","職員","榟 樹","1972/07/26"],["職場15","職員","壬生坊城 昇","1993/08/27"],["職場15","職員","澳本 蒼空","1954/10/16"]];
+const WD = '日月火水木金土';
+const TODAY = new Date();
+const $ = id => document.getElementById(id);
+const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const jd = s => { const t = parse(s); return `${t.getFullYear()%100}年${t.getMonth()+1}月${t.getDate()}日(${WD[t.getDay()]})`; };
+const md = s => { const t = parse(s); return `${t.getMonth()+1}月${t.getDate()}日(${WD[t.getDay()]})`; };
+function ageOf(dob){ const [y,m,d] = dob.split('/').map(Number); let a = TODAY.getFullYear()-y; const mm = TODAY.getMonth()+1-m; if (mm<0 || (mm===0 && TODAY.getDate()<d)) a--; return a; }
+const PEOPLE = ROSTER.map((r,i) => ({i, wp:r[0], type:r[1], name:r[2], dob:r[3], age:ageOf(r[3])}));
+const WPS = [...new Set(PEOPLE.map(p => p.wp))].sort();
+
+let S;
+function initState(){
+  const on = {}; WPS.forEach(w => on[w] = (w !== '職場02'));
+  S = { mode:'職員＋ご利用者様', sMin:18, sMax:90, uMin:60, uMax:120, wpOn:on,
+        dates:[{d:'2026-12-03',cap:3},{d:'2026-12-08',cap:6},{d:'2026-12-10',cap:6},{d:'2026-12-15',cap:8}], res:[] };
+  const el = eligible().sort((a,b) => a.wp<b.wp ? -1 : a.wp>b.wp ? 1 : a.i-b.i);
+  const plan = [[0,'2026-12-03'],[1,'2026-12-03'],[2,'2026-12-03'],[3,'2026-12-08'],[4,null],[12,'2026-12-10']];
+  plan.forEach(([k,d],n) => { if (el[k]) S.res.push({pid:el[k].i, d, ts:new Date(TODAY.getTime() - (n+1)*3600e3)}); });
+  S.hint = { full: el[0] ? el[0].name : '', fullWp: el[0] ? el[0].wp : '' };
+}
+function eligible(){
+  return PEOPLE.filter(p => {
+    if (!S.wpOn[p.wp]) return false;
+    if (p.type === '職員') return S.mode !== 'ご利用者様のみ' && p.age >= S.sMin && p.age <= S.sMax;
+    return S.mode !== '職員のみ' && p.age >= S.uMin && p.age <= S.uMax;
+  });
+}
+const count = d => S.res.filter(r => r.d === d).length;
+const resOf = pid => S.res.find(r => r.pid === pid);
+const person = i => PEOPLE[i];
+const sortedDates = () => [...S.dates].sort((a,b) => a.d < b.d ? -1 : 1);
+
+/* ---------- views ---------- */
+function show(v){
+  ['reserve','status','admin'].forEach(k => { $('v-'+k).hidden = (k !== v); });
+  document.querySelectorAll('nav.tabs button').forEach(b => { if (b.dataset.v === v) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
+  if (location.hash !== '#'+v) history.replaceState(null,'','#'+v);
+  window.scrollTo(0,0);
+  render();
+}
+document.querySelectorAll('nav.tabs button').forEach(b => b.addEventListener('click', () => show(b.dataset.v)));
+window.addEventListener('hashchange', () => { const v = location.hash.slice(1); if (['reserve','status','admin'].includes(v)) show(v); });
+
+/* ---------- reserve ---------- */
+function fillAff(){
+  const el = eligible(); const wps = [...new Set(el.map(p => p.wp))].sort();
+  const cur = $('aff').value;
+  $('aff').innerHTML = '<option value="" disabled>選択してください</option>' + wps.map(w => `<option value="${w}">${w}</option>`).join('');
+  $('aff').value = wps.includes(cur) ? cur : '';
+  if (!$('aff').value) $('aff').selectedIndex = 0;
+  fillPerson();
+}
+function fillPerson(){
+  const w = $('aff').value; const el = eligible().filter(p => p.wp === w);
+  const cur = $('person').value;
+  $('person').innerHTML = '<option value="" disabled>選択してください</option>' + el.map(p => `<option value="${p.i}">${p.name}</option>`).join('');
+  $('person').value = el.some(p => String(p.i) === cur) ? cur : '';
+  if (!$('person').value) $('person').selectedIndex = 0;
+  $('g2').hidden = !w;
+  onPerson();
+}
+function onPerson(){
+  const pid = $('person').value;
+  $('g3').hidden = !pid;
+  const r = pid ? resOf(Number(pid)) : null;
+  $('cur').hidden = !r;
+  if (r) $('cur').textContent = '現在の登録：' + (r.d ? jd(r.d) : '希望しない');
+  $('cancelOpt').hidden = !r;
+  document.querySelectorAll('input[name=action]').forEach(x => x.checked = false);
+  fillDates(); validate();
+}
+function fillDates(){
+  const act = (document.querySelector('input[name=action]:checked')||{}).value;
+  $('g4').hidden = act !== '希望する';
+  const cur = $('bdate').value;
+  const opts = sortedDates().filter(x => count(x.d) < x.cap);
+  $('bdate').innerHTML = '<option value="" disabled>選択してください</option>' + opts.map(x => `<option value="${x.d}">${jd(x.d)}（残り${x.cap - count(x.d)}名）</option>`).join('');
+  $('bdate').value = opts.some(x => x.d === cur) ? cur : '';
+  if (!$('bdate').value) $('bdate').selectedIndex = 0;
+}
+function validate(){
+  const act = (document.querySelector('input[name=action]:checked')||{}).value;
+  const pid = $('person').value;
+  let ok = false;
+  if (act === '希望する') ok = !!pid && !!$('bdate').value;
+  else if (act === '希望しない' || act === 'キャンセルする') ok = !!pid;
+  $('submit').disabled = !ok;
+}
+$('aff').addEventListener('change', () => { $('person').value = ''; fillPerson(); });
+$('person').addEventListener('change', onPerson);
+document.querySelectorAll('input[name=action]').forEach(x => x.addEventListener('change', () => { fillDates(); validate(); }));
+$('bdate').addEventListener('change', validate);
+$('rf').addEventListener('submit', e => {
+  e.preventDefault();
+  const pid = Number($('person').value); const act = document.querySelector('input[name=action]:checked').value;
+  const date = $('bdate').value; $('err').innerHTML = '';
+  if (act === '希望する') {
+    const t = S.dates.find(x => x.d === date);
+    const others = S.res.filter(r => r.d === date && r.pid !== pid).length;
+    if (!t || others >= t.cap) { $('err').innerHTML = '<div class="err">ご指定の日付は定員に達したため、予約できませんでした。</div>'; fillDates(); validate(); return; }
+  }
+  S.res = S.res.filter(r => r.pid !== pid);
+  if (act !== 'キャンセルする') S.res.push({pid, d: act === '希望する' ? date : null, ts:new Date()});
+  const p = person(pid);
+  $('doneMsg').textContent = act === '希望する' ? '予約が完了しました。' : act === '希望しない' ? '「希望しない」で登録しました。' : '予約をキャンセルしました。';
+  $('doneSub').textContent = p.name + (act === '希望する' ? '　' + jd(date) : '');
+  $('formCard').hidden = true; $('doneCard').hidden = false; $('doneCard').scrollIntoView({block:'start'});
+});
+$('again').addEventListener('click', () => { $('doneCard').hidden = true; $('formCard').hidden = false; $('person').value=''; fillAff(); window.scrollTo(0,0); });
+$('toStatus').addEventListener('click', () => { $('doneCard').hidden = true; $('formCard').hidden = false; show('status'); });
+
+function hints(){
+  const full = sortedDates().filter(x => count(x.d) >= x.cap);
+  const li = [];
+  if (S.hint.fullWp) li.push(`所属「${S.hint.fullWp}」の「${S.hint.full}」を選ぶと、予約済みの日が表示され、キャンセルもできます。`);
+  if (full.length) li.push(`${full.map(x => md(x.d)).join('・')}は定員に達しているため、予約日の候補に出ません。`);
+  li.push('予約すると「予約状況」に人数がすぐ反映されます。');
+  li.push('「管理者」で条件や定員を変えると、予約できる人と日が変わります。');
+  $('hints').innerHTML = li.map(t => `<li>${t}</li>`).join('');
+}
+
+/* ---------- status ---------- */
+function renderStatus(){
+  const el = eligible(); const ids = new Set(el.map(p => p.i));
+  const mine = S.res.filter(r => ids.has(r.pid));
+  const booked = mine.filter(r => r.d).length;
+  const un = el.filter(p => !resOf(p.i));
+  $('chips').innerHTML = `<div class="chip"><b>${el.length}</b><span>対象者</span></div><div class="chip"><b>${booked}</b><span>予約済み</span></div><div class="chip"><b>${un.length}</b><span>未回答</span></div>`;
+  $('dates').innerHTML = sortedDates().map(x => {
+    const n = count(x.d); const left = Math.max(0, x.cap - n); const full = n >= x.cap;
+    const names = S.res.filter(r => r.d === x.d).map(r => person(r.pid));
+    return `<div class="card date"><div class="row"><span class="when">${md(x.d)}</span><span class="tag ${full?'full':''}">${full ? '満員' : '空きあり'}</span></div>
+      <div class="num">定員 ${x.cap}名 ／ 予約 ${n}名 ／ 残り ${left}名</div>
+      <div class="bar ${full?'full':''}" role="img" aria-label="予約 ${n}名、定員 ${x.cap}名"><i style="width:${Math.min(100, n / x.cap * 100)}%"></i></div>
+      ${names.length ? `<details class="names"><summary>予約した人（${names.length}名）</summary><ul>${names.map(p => `<li><span>${p.name}</span><small>${p.wp}</small></li>`).join('')}</ul></details>` : ''}</div>`;
+  }).join('');
+  $('unans').innerHTML = `<summary>${un.length}名を表示する</summary><ul>${un.map(p => `<li><span>${p.name}</span><small>${p.wp}・${p.type}</small></li>`).join('')}</ul>`;
+}
+
+/* ---------- admin ---------- */
+function renderAdmin(){
+  document.querySelectorAll('input[name=mode]').forEach(x => x.checked = x.value === S.mode);
+  $('staffAge').hidden = S.mode === 'ご利用者様のみ'; $('userAge').hidden = S.mode === '職員のみ';
+  ['sMin','sMax','uMin','uMax'].forEach(k => { if (document.activeElement !== $(k)) $(k).value = S[k]; });
+  $('wps').innerHTML = WPS.map(w => {
+    const rows = PEOPLE.filter(p => p.wp === w); const type = rows[0].type;
+    return `<div class="wp"><div class="n"><b>${w}</b><small>${type}・${rows.length}名</small></div>
+      <label class="sw"><input type="checkbox" data-wp="${w}" ${S.wpOn[w] ? 'checked' : ''} aria-label="${w}を対象にする"><i></i></label></div>`;
+  }).join('');
+  const el = eligible(); const st = el.filter(p => p.type === '職員').length;
+  $('result').innerHTML = `該当者名簿：<b>${el.length}</b>名　<small>（職員${st}名／ご利用者様${el.length - st}名）</small>`;
+  $('elig').innerHTML = `<summary>該当者名簿を見る</summary><ul>${el.map(p => `<li><span>${p.name}</span><small>${p.wp}・${p.age}歳</small></li>`).join('')}</ul>`;
+  $('caps').innerHTML = sortedDates().map(x => {
+    const n = count(x.d);
+    return `<div class="cap"><div class="l"><b>${md(x.d)}</b><small>予約 ${n}名${n > x.cap ? '（定員を超えています）' : ''}</small></div>
+      <div class="step"><button data-cap="${x.d}" data-dir="-1" aria-label="${md(x.d)}の定員を減らす">−</button><output>${x.cap}</output><button data-cap="${x.d}" data-dir="1" aria-label="${md(x.d)}の定員を増やす">＋</button></div></div>`;
+  }).join('');
+}
+document.querySelectorAll('input[name=mode]').forEach(x => x.addEventListener('change', () => { S.mode = x.value; afterAdmin(); }));
+['sMin','sMax','uMin','uMax'].forEach(k => $(k).addEventListener('input', () => { const v = parseInt($(k).value, 10); if (!isNaN(v)) { S[k] = v; afterAdmin(true); } }));
+$('wps').addEventListener('change', e => { const w = e.target.dataset.wp; if (w) { S.wpOn[w] = e.target.checked; afterAdmin(); } });
+$('caps').addEventListener('click', e => {
+  const b = e.target.closest('button[data-cap]'); if (!b) return;
+  const t = S.dates.find(x => x.d === b.dataset.cap); t.cap = Math.max(1, t.cap + Number(b.dataset.dir)); renderAdmin(); const nb = document.querySelector(`button[data-cap="${b.dataset.cap}"][data-dir="${b.dataset.dir}"]`); if (nb) nb.focus();
+});
+$('addDate').addEventListener('click', () => {
+  const v = $('newDate').value; if (!v || S.dates.some(x => x.d === v)) return;
+  S.dates.push({d:v, cap:5}); $('newDate').value = ''; renderAdmin();
+});
+$('reset').addEventListener('click', () => { initState(); $('doneCard').hidden = true; $('formCard').hidden = false; $('aff').value=''; $('person').value=''; render(); });
+function afterAdmin(keepFocus){ renderAdmin(); }
+
+function render(){
+  const v = ['reserve','status','admin'].find(k => !$('v-'+k).hidden) || 'reserve';
+  if (v === 'reserve') { fillAff(); hints(); }
+  if (v === 'status') renderStatus();
+  if (v === 'admin') renderAdmin();
+}
+initState();
+const first = location.hash.slice(1);
+const nd = new Date(TODAY.getTime() + 86400e3 * 30); $('newDate').min = `${TODAY.getFullYear()}-${String(TODAY.getMonth()+1).padStart(2,'0')}-${String(TODAY.getDate()).padStart(2,'0')}`;
+show(['reserve','status','admin'].includes(first) ? first : 'reserve');
+})();
+</script>
+
+</body></html>
